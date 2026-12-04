@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<BaseLayout title="Home">
+  <section>
+    <!-- TODO: replace with your real intro -->
+    <h1 class="text-3xl font-bold text-slate-900">Hi, I'm Your Name.</h1>
+    <p class="mt-4 text-lg text-slate-600 max-w-2xl">
+      A one-or-two sentence introduction about who you are, what you work on,
+      and what you're looking for. Replace this placeholder text in
+      src/pages/index.astro.
+    </p>
+  </section>
+
+  <section class="mt-16">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-semibold text-slate-900">Featured projects</h2>
+      <a href="/projects" class="text-sm text-slate-500 hover:text-slate-900">View all &rarr;</a>
+    </div>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      {projects.length > 0 ? (
+        projects.map((project) => <ProjectCard project={project} />)
+      ) : (
+        <p class="text-sm text-slate-400">
+          No featured projects yet. Mark a project with <code>featured: true</code> in its frontmatter.
+        </p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

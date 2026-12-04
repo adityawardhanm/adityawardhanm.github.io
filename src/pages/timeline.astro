@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+<BaseLayout title="Timeline" description="Chronological project history.">
+  <h1 class="text-3xl font-bold text-slate-900">Timeline</h1>
+  <p class="mt-4 text-slate-600">A chronological history of my projects.</p>
+
+  <ol class="mt-10 relative border-l border-slate-200 pl-6 space-y-10">
+    {projects.map((project) => (
+      <li class="relative">
+        <span class="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full bg-slate-400"></span>
+        <time class="text-xs text-slate-400">
+          {project.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}
+        </time>
+        <h2 class="mt-1 font-semibold text-slate-900">
+          <a href={`/projects/${project.slug}`} class="hover:underline">{project.data.title}</a>
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">{project.data.summary}</p>
+      </li>
+    ))}
+  </ol>
+</BaseLayout>

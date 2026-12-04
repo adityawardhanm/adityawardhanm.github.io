@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { title, summary, tags, date } = project.data;
+---
+<a
+  href={`/projects/${project.slug}`}
+  class="block border border-slate-200 rounded-lg p-5 hover:border-slate-400 transition-colors"
+>
+  <div class="flex items-center justify-between gap-4">
+    <h3 class="font-semibold text-slate-900">{title}</h3>
+    <time class="text-xs text-slate-400" datetime={date.toISOString()}>
+      {date.getFullYear()}
+    </time>
+  </div>
+  <p class="mt-2 text-sm text-slate-600">{summary}</p>
+  {tags.length > 0 && (
+    <ul class="mt-3 flex gap-2 flex-wrap">
+      {tags.map((tag) => (
+        <li class="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-1">{tag}</li>
+      ))}
+    </ul>
+  )}
+</a>
