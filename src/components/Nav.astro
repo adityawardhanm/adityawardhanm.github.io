@@ -1,24 +1,43 @@
 ---
+import { hexToRgba, type PageTheme } from '../lib/theme';
+
+interface Props {
+  theme?: PageTheme;
+}
+const { theme } = Astro.props;
+
 const links = [
   { href: '/', label: 'Home' },
   { href: '/timeline', label: 'Timeline' },
-  { href: '/projects', label: 'Projects' },
+  { href: '/projects', label: 'My Work' },
   { href: '/about', label: 'About' },
 ];
 const path = new URL(Astro.request.url).pathname;
 ---
-<header class="border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-10">
-  <nav class="max-w-4xl mx-auto flex items-center justify-between px-6 py-4">
-    <a href="/" class="font-semibold text-slate-900">
-      <!-- TODO: replace with your name -->
-      Your Name
+<header
+  class="border-b border-surface bg-bg/85 backdrop-blur sticky top-0 z-10"
+  style={theme ? { background: hexToRgba(theme.background, 0.85), borderColor: theme.surface } : undefined}
+>
+  <nav
+    class="max-w-4xl mx-auto flex items-center justify-between px-6 py-4"
+    style={theme ? { fontFamily: theme.font } : undefined}
+  >
+    <a
+      href="/"
+      class="font-semibold text-ink"
+      style={theme ? { color: theme.accent } : undefined}
+    >
+      Adityawardhan Mishra
     </a>
     <ul class="flex gap-6 text-sm">
       {links.map((link) => (
         <li>
           <a
             href={link.href}
-            class={`hover:text-slate-900 ${path === link.href ? 'text-slate-900 font-medium' : 'text-slate-500'}`}
+            class={`hover:text-accent ${path === link.href ? 'text-ink font-medium' : 'text-muted font-bold'}`}
+            style={theme ? { color: path === link.href ? theme.accent : theme.muted } : undefined}
+            onmouseover={theme ? `this.style.color='${theme.accent}'` : undefined}
+            onmouseout={theme ? `this.style.color='${path === link.href ? theme.accent : theme.muted}'` : undefined}
           >
             {link.label}
           </a>

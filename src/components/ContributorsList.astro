@@ -1,0 +1,22 @@
+---
+import { contributorLinks } from '../lib/people';
+
+interface Props {
+  contributors: string[];
+  class?: string;
+  style?: Record<string, any>;
+}
+const { contributors, class: className, style } = Astro.props;
+---
+<p class={className} style={style}>
+  {contributors.map((name, i) => (
+    <>
+      {contributorLinks[name] ? (
+        <a href={contributorLinks[name]} target="_blank" rel="noopener" class="hover:underline">{name}</a>
+      ) : (
+        name
+      )}
+      {i < contributors.length - 1 ? ', ' : ''}
+    </>
+  ))}
+</p>

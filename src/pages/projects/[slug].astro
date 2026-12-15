@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
+import ContributorsList from '../../components/ContributorsList.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { chamfer, lighten } from '../../lib/theme';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -14,50 +17,333 @@ interface Props {
   project: CollectionEntry<'projects'>;
 }
 const { project } = Astro.props;
-const { title, summary, date, tags, contributors, github, image, pdf } = project.data;
+const { title, summary, date, tags, contributors, github, media, pdf, theme } = project.data;
 const { Content } = await project.render();
+const dateLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+const isChamfer = theme?.shape === 'chamfer';
+const isAero = theme?.style === 'aero';
+
+// Classic Aero "glass pill" gradient: a bright highlight band in the top
+// half, a hard seam, then a flatter lower half — the double-gradient glass
+// look real Vista/7 controls use, not a single flat top-to-bottom fade.
+function glossyGradient(base: string): string {
+  return `linear-gradient(to bottom, #ffffff 0%, ${lighten(base, 0.45)} 45%, ${base} 50%, ${base} 100%)`;
+}
+
+const aeroBtnBase = theme ? glossyGradient(theme.surface) : '';
+
+// Hover is a brightness filter tweak rather than swapping to a second
+// full gradient string — that snap-between-two-gradients is what read as
+// a glitch; a filter transition animates smoothly instead.
+const tagStyle = theme
+  ? isAero
+    ? {
+        background: aeroBtnBase,
+        border: `1px solid ${theme.muted}`,
+        borderRadius: '6px',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.2)',
+        color: theme.text,
+      }
+    : { background: theme.surface, color: theme.muted, clipPath: isChamfer ? chamfer(4) : undefined }
+  : undefined;
+
+const btnStyle = theme
+  ? isAero
+    ? {
+        background: aeroBtnBase,
+        border: `1px solid ${theme.muted}`,
+        borderRadius: '6px',
+        padding: '4px 14px',
+        color: theme.text,
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 1px 2px rgba(0,0,0,0.2)',
+        transition: 'filter 100ms ease, border-color 100ms ease',
+      }
+    : { color: theme.muted }
+  : undefined;
+
+const titlebarGradient = theme
+  ? `linear-gradient(to bottom, rgba(255,255,255,0.85) 0%, ${lighten(theme.accent, 0.5)} 12%, ${theme.accent} 55%, ${theme.accentDark} 100%)`
+  : '';
 ---
-<BaseLayout title={title} description={summary}>
-  <a href="/projects" class="text-sm text-slate-500 hover:text-slate-900">&larr; All projects</a>
+<BaseLayout title={title} description={summary} theme={theme}>
+  {theme ? (
+    <div style={{ color: theme.text, fontFamily: theme.font }}>
+      {isAero ? (
+        <>
+        <div
+          id="aero-window"
+          class="overflow-hidden flex flex-col"
+          style={{
+            borderRadius: '8px',
+            border: `1px solid ${theme.accentDark}`,
+            boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+            transition: 'opacity 200ms ease, transform 200ms ease',
+            background: theme.background,
+          }}
+        >
+          <div
+            class="flex items-center justify-between px-4 py-3 shrink-0"
+            style={{ background: titlebarGradient }}
+          >
+            <h1
+              class="text-lg font-bold"
+              style={{ color: '#ffffff', textShadow: '0 1px 1px rgba(0,0,0,0.6)' }}
+            >{title}</h1>
+            <div class="flex gap-1.5">
+              <span
+                id="aero-minimize"
+                role="button"
+                tabindex="0"
+                aria-label="Minimize"
+                class="h-4 w-5 rounded-sm flex items-center justify-center text-[9px] leading-none cursor-pointer select-none"
+                style={{ background: '#E8E8E8', border: '1px solid rgba(0,0,0,0.3)', color: '#333' }}
+              >&#8211;</span>
+              <span
+                id="aero-maximize"
+                role="button"
+                tabindex="0"
+                aria-label="Maximize"
+                class="h-4 w-5 rounded-sm flex items-center justify-center text-[8px] leading-none cursor-pointer select-none"
+                style={{ background: '#E8E8E8', border: '1px solid rgba(0,0,0,0.3)', color: '#333' }}
+              >&#9633;</span>
+              <span
+                id="aero-close"
+                role="button"
+                tabindex="0"
+                aria-label="Close"
+                class="h-4 w-5 rounded-sm flex items-center justify-center text-[9px] leading-none cursor-pointer select-none"
+                style={{ background: '#E0514B', border: '1px solid rgba(0,0,0,0.3)', color: '#fff' }}
+              >&#10005;</span>
+            </div>
+          </div>
+          <div id="aero-body" class="px-6 py-6 flex-1 min-h-0" style={{ background: theme.background, overflowY: 'auto' }}>
+            <p style={{ color: theme.muted }}>{dateLabel}</p>
+            <MediaGallery media={media} theme={theme} />
+            {tags.length > 0 && (
+              <ul class="mt-4 flex gap-2 flex-wrap">
+                {tags.map((tag) => (
+                  <li class="text-xs px-2 py-1" style={tagStyle}>{tag}</li>
+                ))}
+              </ul>
+            )}
+            <div
+              class="mt-8 prose max-w-none"
+              style={{
+                '--tw-prose-body': theme.text,
+                '--tw-prose-headings': theme.accent,
+                '--tw-prose-bold': theme.text,
+                '--tw-prose-links': theme.accent,
+                '--tw-prose-bullets': theme.muted,
+                '--tw-prose-code': theme.accent,
+                '--tw-prose-th-borders': theme.accentDark,
+                '--tw-prose-td-borders': theme.accentDark,
+              }}
+            >
+              <Content />
+            </div>
+            {contributors.length > 0 && (
+              <div class="mt-8">
+                <h2 class="text-sm font-semibold" style={{ color: theme.accent }}>Contributors</h2>
+                <ContributorsList contributors={contributors} class="mt-1 text-sm" style={{ color: theme.muted }} />
+              </div>
+            )}
+            <div class="mt-8 flex gap-4 text-sm">
+              {github && (
+                <a
+                  href={github}
+                  style={btnStyle}
+                  target="_blank"
+                  rel="noopener"
+                  onmouseover={`this.style.filter='brightness(1.12)';this.style.borderColor='${theme.accent}'`}
+                  onmouseout={`this.style.filter='';this.style.borderColor='${theme.muted}'`}
+                >GitHub &rarr;</a>
+              )}
+              {pdf && (
+                <a
+                  href={pdf}
+                  style={btnStyle}
+                  target="_blank"
+                  rel="noopener"
+                  onmouseover={`this.style.filter='brightness(1.12)';this.style.borderColor='${theme.accent}'`}
+                  onmouseout={`this.style.filter='';this.style.borderColor='${theme.muted}'`}
+                >PDF &rarr;</a>
+              )}
+            </div>
+          </div>
+        </div>
+        <script define:vars={{ projectsUrl: '/projects' }}>
+          function setupAeroWindow() {
+            const win = document.getElementById('aero-window');
+            const body = document.getElementById('aero-body');
+            const minBtn = document.getElementById('aero-minimize');
+            const maxBtn = document.getElementById('aero-maximize');
+            const closeBtn = document.getElementById('aero-close');
+            if (!win || !body) return;
 
-  <h1 class="mt-4 text-3xl font-bold text-slate-900">{title}</h1>
-  <p class="mt-2 text-slate-500">
-    {date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}
-  </p>
+            let minimized = false;
+            let maximized = false;
 
-  {image && (
-    <img src={image} alt={title} class="mt-6 rounded-lg border border-slate-200" />
-  )}
+            function restore() {
+              minimized = false;
+              body.style.display = '';
+            }
 
-  {tags.length > 0 && (
-    <ul class="mt-4 flex gap-2 flex-wrap">
-      {tags.map((tag) => (
-        <li class="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-1">{tag}</li>
-      ))}
-    </ul>
-  )}
+            function toggleMinimize() {
+              if (maximized) {
+                // A minimized maximized window makes no visual sense — drop
+                // out of maximize first so minimize behaves like a normal
+                // un-maximized window being minimized.
+                toggleMaximize();
+              }
+              minimized = !minimized;
+              body.style.display = minimized ? 'none' : '';
+            }
 
-  <div class="mt-8 prose prose-slate max-w-none">
-    <Content />
-  </div>
+            function toggleMaximize() {
+              maximized = !maximized;
+              if (maximized) {
+                // Maximizing a minimized window should restore its content
+                // too — there's no useful "minimized and maximized" state.
+                restore();
+                win.style.position = 'fixed';
+                // Only the four inset edges — NOT an explicit width/height.
+                // Setting an explicit height defeats the top+bottom stretch
+                // (the browser computes bottom from top+height instead of
+                // filling the gap), and a fixed 100vh doesn't account for
+                // mobile browsers' collapsing address bar, leaving a strip
+                // of wallpaper visible at the bottom on phones.
+                win.style.top = '0';
+                win.style.left = '0';
+                win.style.right = '0';
+                win.style.bottom = '0';
+                win.style.width = 'auto';
+                win.style.height = 'auto';
+                win.style.maxWidth = 'none';
+                win.style.margin = '0';
+                win.style.zIndex = '9999';
+                win.style.borderRadius = '0';
+              } else {
+                win.style.position = '';
+                win.style.top = '';
+                win.style.left = '';
+                win.style.right = '';
+                win.style.bottom = '';
+                win.style.width = '';
+                win.style.height = '';
+                win.style.maxWidth = '';
+                win.style.margin = '';
+                win.style.zIndex = '';
+                win.style.borderRadius = '8px';
+              }
+            }
 
-  {contributors.length > 0 && (
-    <div class="mt-8">
-      <h2 class="text-sm font-semibold text-slate-900">Contributors</h2>
-      <p class="mt-1 text-sm text-slate-600">{contributors.join(', ')}</p>
+            function closeWindow() {
+              win.style.transform = 'scale(0.85)';
+              win.style.opacity = '0';
+              setTimeout(() => {
+                window.location.href = projectsUrl;
+              }, 200);
+            }
+
+            minBtn?.addEventListener('click', toggleMinimize);
+            maxBtn?.addEventListener('click', toggleMaximize);
+            closeBtn?.addEventListener('click', closeWindow);
+          }
+
+          document.addEventListener('astro:page-load', setupAeroWindow);
+        </script>
+        </>
+      ) : (
+        <>
+      <a href="/projects" class="text-sm hover:underline" style={{ color: theme.muted }}>&larr; All projects</a>
+
+      <h1 class="mt-4 text-4xl font-bold tracking-wide" style={{ color: theme.accent }}>{title}</h1>
+      <p class="mt-2" style={{ color: theme.muted }}>{dateLabel}</p>
+
+      <MediaGallery media={media} theme={theme} />
+
+      {tags.length > 0 && (
+        <ul class="mt-4 flex gap-2 flex-wrap">
+          {tags.map((tag) => (
+            <li class="text-xs px-2 py-1" style={tagStyle}>{tag}</li>
+          ))}
+        </ul>
+      )}
+
+      <div
+        class="mt-8 prose max-w-none"
+        style={{
+          '--tw-prose-body': theme.text,
+          '--tw-prose-headings': theme.accent,
+          '--tw-prose-bold': theme.text,
+          '--tw-prose-links': theme.accent,
+          '--tw-prose-bullets': theme.muted,
+          '--tw-prose-code': theme.accent,
+          '--tw-prose-th-borders': theme.accentDark,
+          '--tw-prose-td-borders': theme.accentDark,
+        }}
+      >
+        <Content />
+      </div>
+
+      {contributors.length > 0 && (
+        <div class="mt-8">
+          <h2 class="text-sm font-semibold" style={{ color: theme.accent }}>Contributors</h2>
+          <ContributorsList contributors={contributors} class="mt-1 text-sm" style={{ color: theme.muted }} />
+        </div>
+      )}
+
+      <div class="mt-8 flex gap-4 text-sm">
+        {github && (
+          <a href={github} style={{ color: theme.muted }} class="hover:underline" target="_blank" rel="noopener">GitHub &rarr;</a>
+        )}
+        {pdf && (
+          <a href={pdf} style={{ color: theme.muted }} class="hover:underline" target="_blank" rel="noopener">PDF &rarr;</a>
+        )}
+      </div>
+        </>
+      )}
     </div>
-  )}
+  ) : (
+    <>
+      <a href="/projects" class="text-sm text-muted font-bold hover:text-accent">&larr; All projects</a>
 
-  <div class="mt-8 flex gap-4 text-sm">
-    {github && (
-      <a href={github} class="text-slate-500 hover:text-slate-900" target="_blank" rel="noopener">
-        GitHub &rarr;
-      </a>
-    )}
-    {pdf && (
-      <a href={pdf} class="text-slate-500 hover:text-slate-900" target="_blank" rel="noopener">
-        PDF &rarr;
-      </a>
-    )}
-  </div>
+      <h1 class="mt-4 text-3xl font-bold text-accent">{title}</h1>
+      <p class="mt-2 text-muted font-bold">{dateLabel}</p>
+
+      <MediaGallery media={media} />
+
+      {tags.length > 0 && (
+        <ul class="mt-4 flex gap-2 flex-wrap">
+          {tags.map((tag) => (
+            <li class="text-xs bg-surface text-ink/80 chamfer px-2 py-1" style="--cut: 4px">{tag}</li>
+          ))}
+        </ul>
+      )}
+
+      <div class="mt-8 prose prose-invert max-w-none">
+        <Content />
+      </div>
+
+      {contributors.length > 0 && (
+        <div class="mt-8">
+          <h2 class="text-sm font-semibold text-ink">Contributors</h2>
+          <ContributorsList contributors={contributors} class="mt-1 text-sm text-ink/80" />
+        </div>
+      )}
+
+      <div class="mt-8 flex gap-4 text-sm">
+        {github && (
+          <a href={github} class="text-muted font-bold hover:text-accent" target="_blank" rel="noopener">
+            GitHub &rarr;
+          </a>
+        )}
+        {pdf && (
+          <a href={pdf} class="text-muted font-bold hover:text-accent" target="_blank" rel="noopener">
+            PDF &rarr;
+          </a>
+        )}
+      </div>
+    </>
+  )}
 </BaseLayout>

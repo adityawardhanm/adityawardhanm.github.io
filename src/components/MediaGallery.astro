@@ -1,0 +1,77 @@
+---
+import { chamfer, type PageTheme } from '../lib/theme';
+
+interface MediaItem {
+  type: 'image' | 'gif' | 'video' | 'pdf';
+  src: string;
+  alt?: string;
+  poster?: string;
+  caption?: string;
+}
+
+interface Props {
+  media: MediaItem[];
+  theme?: PageTheme;
+}
+const { media, theme } = Astro.props;
+const isChamfer = theme?.shape === 'chamfer';
+
+const frameStyle = theme
+  ? { border: `1px solid ${theme.accentDark}`, clipPath: isChamfer ? chamfer(12) : undefined }
+  : undefined;
+const captionStyle = theme ? { color: theme.muted } : undefined;
+const captionClass = theme ? '' : 'text-muted font-bold';
+---
+{media.length > 0 && (
+  <div class="mt-6 space-y-6">
+    {media.map((item) => (
+      <figure>
+        {(item.type === 'image' || item.type === 'gif') && (
+          theme ? (
+            <img src={item.src} alt={item.alt ?? ''} style={frameStyle} />
+          ) : (
+            <div class="chamfer-frame"><img src={item.src} alt={item.alt ?? ''} class="chamfer-panel w-full h-auto block" /></div>
+          )
+        )}
+        {item.type === 'video' && (
+          theme ? (
+            <video controls poster={item.poster} style={frameStyle}>
+              <source src={item.src} />
+            </video>
+          ) : (
+            <div class="chamfer-frame"><video controls poster={item.poster} class="chamfer-panel w-full h-auto block">
+              <source src={item.src} />
+            </video></div>
+          )
+        )}
+        {item.type === 'pdf' && (
+          theme ? (
+            <a
+              href={item.src}
+              target="_blank"
+              rel="noopener"
+              class="flex items-center gap-2 px-4 py-3 text-sm hover:underline"
+              style={frameStyle}
+            >
+              📄 {item.caption ?? 'View PDF'}
+            </a>
+          ) : (
+            <div class="chamfer-frame">
+              <a
+                href={item.src}
+                target="_blank"
+                rel="noopener"
+                class="chamfer-panel flex items-center gap-2 px-4 py-3 text-sm hover:underline"
+              >
+                📄 {item.caption ?? 'View PDF'}
+              </a>
+            </div>
+          )
+        )}
+        {item.caption && item.type !== 'pdf' && (
+          <figcaption class={`mt-2 text-xs ${captionClass}`} style={captionStyle}>{item.caption}</figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+)}

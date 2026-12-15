@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaGallery from '../../components/MediaGallery.astro';
+import ContributorsList from '../../components/ContributorsList.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const researchWork = await getCollection('research-work');
+  return researchWork.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'research-work'>;
+}
+const { entry } = Astro.props;
+const { title, summary, date, tags, contributors, github, media, pdf } = entry.data;
+const { Content } = await entry.render();
+---
+<BaseLayout title={title} description={summary}>
+  <a href="/timeline" class="text-sm text-muted font-bold hover:text-accent">&larr; Back to timeline</a>
+
+  <h1 class="mt-4 text-3xl font-bold text-accent">{title}</h1>
+  <p class="mt-2 text-muted font-bold">
+    {date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}
+  </p>
+
+  <MediaGallery media={media} />
+
+  {tags.length > 0 && (
+    <ul class="mt-4 flex gap-2 flex-wrap">
+      {tags.map((tag) => (
+        <li class="text-xs bg-surface text-ink/80 chamfer px-2 py-1" style="--cut: 4px">{tag}</li>
+      ))}
+    </ul>
+  )}
+
+  <div class="mt-8 prose prose-invert max-w-none">
+    <Content />
+  </div>
+
+  {contributors.length > 0 && (
+    <div class="mt-8">
+      <h2 class="text-sm font-semibold text-ink">Contributors</h2>
+      <ContributorsList contributors={contributors} class="mt-1 text-sm text-ink/80" />
+    </div>
+  )}
+
+  <div class="mt-8 flex gap-4 text-sm">
+    {github && (
+      <a href={github} class="text-muted font-bold hover:text-accent" target="_blank" rel="noopener">
+        GitHub &rarr;
+      </a>
+    )}
+    {pdf && (
+      <a href={pdf} class="text-muted font-bold hover:text-accent" target="_blank" rel="noopener">
+        PDF &rarr;
+      </a>
+    )}
+  </div>
+</BaseLayout>

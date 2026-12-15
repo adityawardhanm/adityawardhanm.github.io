@@ -1,65 +1,146 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const skillGroups: [string, string[]][] = [
+  ['Programming', ['Python', 'C++', 'C#', 'CUDA', 'Bash', 'TypeScript', 'Dart', 'MATLAB']],
+  ['ML / Deep Learning', ['PyTorch', 'TensorFlow', 'JAX', 'Hugging Face', 'Scikit-learn', 'PaddleOCR', 'BERT', 'Vision Transformers (ViT)', 'ConvNeXtV2', 'Reinforcement Learning (DQN)']],
+  ['Computer Vision', ['OpenCV', 'OCR', 'Image Processing', 'Generative Modelling', 'Multispectral Imaging', 'MediaPipe', 'Pose Estimation']],
+  ['Robotics & Simulation', ['ROS2', 'MuJoCo', 'Gazebo', 'Nav2', 'PlanSys2', 'Unity', 'CMA-ES', 'Inverse Kinematics']],
+  ['GPU / Performance', ['CUDA', 'PyTorch DDP', 'Mixed Precision', 'SDPA', 'TensorRT', 'ONNX Runtime', 'Quantisation']],
+  ['Data / MLOps', ['NumPy', 'Pandas', 'SciPy', 'NVIDIA RAPIDS', 'Docker', 'Git', 'MLflow', 'Weights & Biases', 'MySQL']],
+  ['Platforms & Tools', ['Linux', 'Azure ML', 'AWS', 'GCP', 'Astro', 'Tailwind CSS', 'GitHub Actions', 'Flutter']],
+];
 ---
 <BaseLayout title="About" description="CV-style profile and contact links.">
-  <h1 class="text-3xl font-bold text-slate-900">About</h1>
+  <h1 class="text-3xl font-bold text-accent">About</h1>
 
   <div class="mt-6 flex flex-col sm:flex-row gap-6 items-start">
-    <!-- TODO: replace with a real headshot in /public -->
-    <img
-      src="/profile-placeholder.svg"
-      alt="Profile photo placeholder"
-      class="h-32 w-32 rounded-full border border-slate-200 object-cover"
-    />
+    <div class="chamfer-frame h-32 w-32 shrink-0">
+      <img
+        src="/profile.jpeg"
+        alt="Adityawardhan Mishra"
+        class="chamfer-panel h-full w-full object-cover"
+      />
+    </div>
     <div>
-      <p class="text-slate-600 max-w-xl">
-        <!-- TODO: replace with a real bio -->
-        A CV-style bio paragraph goes here: your background, interests, and
-        what you're currently focused on.
+      <p class="text-ink/80 max-w-xl">
+        Applied AI/ML engineer with industrial experience developing generative models for multispectral food-sorting imagery and optimising GPU training pipelines. Background in computer vision, OCR, deep learning, and model performance engineering, supported by an MSc in Robotics and Embedded AI.
       </p>
       <div class="mt-4 flex gap-4 text-sm">
-        <a href="mailto:you@example.com" class="text-slate-500 hover:text-slate-900">Email</a>
-        <a href="https://github.com/adityawardhanm" class="text-slate-500 hover:text-slate-900">GitHub</a>
-        <a href="https://linkedin.com/in/your-handle" class="text-slate-500 hover:text-slate-900">LinkedIn</a>
-        <a href="/resume.pdf" class="text-slate-500 hover:text-slate-900">Download resume</a>
+        <a href="mailto:adityawardhanm@gmail.com" class="text-muted font-bold hover:text-accent">Email</a>
+        <a href="https://github.com/adityawardhanm" class="text-muted font-bold hover:text-accent">GitHub</a>
+        <a href="https://www.linkedin.com/in/adityawardhanm" class="text-muted font-bold hover:text-accent">LinkedIn</a>
+        <a href="/resume.pdf" class="text-muted font-bold hover:text-accent">Download resume</a>
       </div>
     </div>
   </div>
 
   <section class="mt-12">
-    <h2 class="text-xl font-semibold text-slate-900">Experience</h2>
-    <!-- TODO: fill in real roles -->
+    <h2 class="text-xl font-semibold text-ink">Experience</h2>
     <ul class="mt-4 space-y-6">
       <li>
         <div class="flex justify-between text-sm">
-          <span class="font-medium text-slate-900">Role title, Company</span>
-          <span class="text-slate-400">Start — End</span>
+          <span class="font-medium text-ink">AI/ML Engineer Intern, TOMRA Food</span>
+          <span class="text-muted/70 font-bold">Feb 2026 — Aug 2026</span>
         </div>
-        <p class="mt-1 text-sm text-slate-600">One or two lines about this role.</p>
+        <ul class="mt-2 space-y-1 text-sm text-ink/80 list-[square] list-outside pl-4">
+          <li>Designed and implemented SVQGen, a conditional generative model from scratch to synthesise 10-channel multispectral almond images and address underrepresented defect classes in industrial food-sorting data</li>
+          <li>Reduced training time by 80% (40 to 8 minutes per epoch) on Azure NVIDIA T4 infrastructure using PyTorch DDP, mixed precision, and scaled dot-product attention</li>
+          <li>Built the end-to-end pipeline from multispectral preprocessing and model training through evaluation and synthetic image generation; prepared code and documentation for engineering handover</li>
+        </ul>
+      </li>
+      <li>
+        <div class="flex justify-between text-sm">
+          <span class="font-medium text-ink">AI/ML Engineer Intern, eProcurement Technologies Ltd</span>
+          <span class="text-muted/70 font-bold">Jun 2024 — Aug 2024</span>
+        </div>
+        <ul class="mt-2 space-y-1 text-sm text-ink/80 list-[square] list-outside pl-4">
+          <li>Built an OCR pipeline combining Table Transformer for table detection with PaddleOCR for text recognition, achieving 95% character-level and 89% word-level accuracy across 1,000 JPEG and PNG document images</li>
+          <li>Extended document processing to 10 languages and reduced processing time by 30% through preprocessing and GPU inference optimisation using PyTorch and OpenCV</li>
+        </ul>
       </li>
     </ul>
   </section>
 
   <section class="mt-12">
-    <h2 class="text-xl font-semibold text-slate-900">Education</h2>
-    <!-- TODO: fill in real education -->
+    <h2 class="text-xl font-semibold text-ink">Education</h2>
     <ul class="mt-4 space-y-6">
       <li>
         <div class="flex justify-between text-sm">
-          <span class="font-medium text-slate-900">Degree, Institution</span>
-          <span class="text-slate-400">Start — End</span>
+          <span class="font-medium text-ink">MSc Robotics and Embedded AI, Maynooth University, Ireland</span>
+          <span class="text-muted/70 font-bold">Sep 2025 — Sep 2026</span>
         </div>
+        <p class="mt-1 text-sm text-ink/80">GPA: 7.10 — First Class with Distinction</p>
+      </li>
+      <li>
+        <div class="flex justify-between text-sm">
+          <span class="font-medium text-ink">BTech Computer Science & Engineering (AI & ML), Karnavati University, India</span>
+          <span class="text-muted/70 font-bold">Sep 2021 — May 2025</span>
+        </div>
+        <p class="mt-1 text-sm text-ink/80">GPA: 7.60 — First Class with Distinction</p>
       </li>
     </ul>
   </section>
 
   <section class="mt-12">
-    <h2 class="text-xl font-semibold text-slate-900">Skills</h2>
-    <!-- TODO: fill in real skills -->
-    <ul class="mt-4 flex gap-2 flex-wrap">
-      {['Skill one', 'Skill two', 'Skill three'].map((skill) => (
-        <li class="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-1">{skill}</li>
+    <h2 class="text-xl font-semibold text-ink">Extracurricular</h2>
+    <ul class="mt-4 space-y-6">
+      <li>
+        <div class="flex justify-between text-sm">
+          <span class="font-medium text-ink">Robotics Club, Karnavati University</span>
+          <span class="text-muted/70 font-bold">Oct 2021 — Apr 2024</span>
+        </div>
+        <ol class="mt-3 space-y-3">
+          <li class="relative pl-4">
+            <span class="absolute left-0 top-1.5 h-2.5 w-2.5 bg-muted"></span>
+            <span class="absolute left-1 top-[18px] bottom-[-16px] w-px bg-surface"></span>
+            <p class="text-sm text-ink/80">Head</p>
+            <time class="text-xs text-muted/70 font-bold">Nov 2022</time>
+          </li>
+          <li class="relative pl-4">
+            <span class="absolute left-0 top-1.5 h-2.5 w-2.5 bg-muted"></span>
+            <p class="text-sm text-ink/80">Member</p>
+            <time class="text-xs text-muted/70 font-bold">Oct 2021</time>
+          </li>
+        </ol>
+        <p class="mt-3 text-sm text-ink/80">Conducted workshops and seminars on robotics, IoT, and embedded systems; promoted computer vision applications within robotics</p>
+      </li>
+      <li>
+        <div class="flex justify-between text-sm">
+          <span class="font-medium text-ink">Haafiza Theatre Society, Karnavati University</span>
+          <span class="text-muted/70 font-bold">Oct 2022 — Apr 2024</span>
+        </div>
+        <ol class="mt-3 space-y-3">
+          <li class="relative pl-4">
+            <span class="absolute left-0 top-1.5 h-2.5 w-2.5 bg-muted"></span>
+            <span class="absolute left-1 top-[18px] bottom-[-16px] w-px bg-surface"></span>
+            <p class="text-sm text-ink/80">Head Writer</p>
+            <time class="text-xs text-muted/70 font-bold">Jul 2023</time>
+          </li>
+          <li class="relative pl-4">
+            <span class="absolute left-0 top-1.5 h-2.5 w-2.5 bg-muted"></span>
+            <p class="text-sm text-ink/80">Writer</p>
+            <time class="text-xs text-muted/70 font-bold">Oct 2022</time>
+          </li>
+        </ol>
+        <p class="mt-3 text-sm text-ink/80">Wrote scripts for street plays and stage plays, refining them for pacing and flow through rehearsals, and built or sourced props for performances</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-12">
+    <h2 class="text-xl font-semibold text-ink">Skills</h2>
+    <div class="mt-4 space-y-4">
+      {skillGroups.map(([group, skills]) => (
+        <div>
+          <h3 class="text-sm font-medium text-ink/80">{group}</h3>
+          <ul class="mt-2 flex gap-2 flex-wrap">
+            {skills.map((skill) => (
+              <li class="text-xs bg-surface text-ink/80 chamfer px-2 py-1" style="--cut: 4px">{skill}</li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   </section>
 </BaseLayout>

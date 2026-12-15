@@ -7,4 +7,5 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   site: 'https://adityawardhanm.github.io',
   integrations: [tailwind(), mdx()],
+  devToolbar: { enabled: false },
 });

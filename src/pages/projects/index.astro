@@ -3,13 +3,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 
-const projects = (await getCollection('projects')).sort(
+const projects = await getCollection('projects');
+const researchWork = await getCollection('research-work');
+const entries = [...projects, ...researchWork].sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 ---
-<BaseLayout title="Projects" description="All projects.">
-  <h1 class="text-3xl font-bold text-slate-900">Projects</h1>
+<BaseLayout title="My Work" description="All projects and research.">
+  <h1 class="text-3xl font-bold text-accent">My Work</h1>
   <div class="mt-8 grid gap-4 sm:grid-cols-2">
-    {projects.map((project) => <ProjectCard project={project} />)}
+    {entries.map((entry) => <ProjectCard project={entry} />)}
   </div>
 </BaseLayout>

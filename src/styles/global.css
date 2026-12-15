@@ -2,6 +2,144 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/fonts/ZenOldMincho-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/fonts/ZenOldMincho-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/fonts/ZenOldMincho-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zen Old Mincho';
+  src: url('/fonts/ZenOldMincho-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/fonts/Rajdhani-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cantarell';
+  src: url('/fonts/Cantarell-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cantarell';
+  src: url('/fonts/Cantarell-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+.chamfer {
+  --cut: 8px;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+/* A clip-path cut corner has no border of its own — a plain `border` only
+   paints the straight edges, leaving the diagonal cut transparent. These two
+   nest a solid-color "frame" box around an inset "panel" box, each clipped
+   to the same chamfer, so the sliver between them reads as a border that
+   actually continues across the diagonal. */
+.chamfer-frame {
+  --cut: 8px;
+  --bw: 1px;
+  --frame-color: #1c1c1e;
+  display: block;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  background: var(--frame-color);
+  padding: var(--bw);
+  transition: background-color 150ms ease;
+}
+.chamfer-panel {
+  display: block;
+  height: 100%;
+  clip-path: polygon(
+    calc(var(--cut) - var(--bw)) 0,
+    100% 0,
+    100% calc(100% - (var(--cut) - var(--bw))),
+    calc(100% - (var(--cut) - var(--bw))) 100%,
+    0 100%,
+    0 calc(var(--cut) - var(--bw))
+  );
+}
+
+/* Markdown `- item` lists in project/research body text default to round
+   disc markers via the typography plugin; square markers to match the
+   hard-edges, no-rounding house style. */
+.prose ul {
+  list-style-type: square;
+}
+
+/* Center inline content images (and their italic caption line) wherever
+   they're embedded in project/research markdown body text. */
+.prose img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* `:only-child` ignores surrounding plain text, not just elements — so a
+   body paragraph with exactly one italicized phrase (e.g. "Published in
+   *Journal Name*...") matched this just as much as a real standalone
+   caption. Scope it to only paragraphs that directly follow an
+   image/video, which is the actual caption convention used site-wide. */
+.prose p:has(> img:only-child) + p:has(> em:only-child),
+.prose p:has(> video:only-child) + p:has(> em:only-child) {
+  text-align: center;
 }

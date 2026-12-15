@@ -2,27 +2,70 @@
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: CollectionEntry<'projects'> | CollectionEntry<'research-work'>;
 }
 const { project } = Astro.props;
-const { title, summary, tags, date } = project.data;
+const { title, summary, tags, date, thumbnail } = project.data;
+const base = project.collection === 'research-work' ? '/research' : '/projects';
+const isVideo = thumbnail ? /\.(mp4|webm|mov)$/i.test(thumbnail) : false;
+const poster = isVideo ? thumbnail!.replace(/\.(mp4|webm|mov)$/i, '-poster.jpg') : undefined;
 ---
 <a
-  href={`/projects/${project.slug}`}
-  class="block border border-slate-200 rounded-lg p-5 hover:border-slate-400 transition-colors"
+  href={`${base}/${project.slug}`}
+  class="block chamfer-frame hover:[--frame-color:#8B0A14]"
+  style="--bw: 2px"
 >
-  <div class="flex items-center justify-between gap-4">
-    <h3 class="font-semibold text-slate-900">{title}</h3>
-    <time class="text-xs text-slate-400" datetime={date.toISOString()}>
-      {date.getFullYear()}
-    </time>
+  <div class="chamfer-panel bg-surface">
+    {thumbnail && (
+      isVideo ? (
+        <video
+          class="thumb-video w-full h-auto block border-b border-surface"
+          src={thumbnail}
+          poster={poster}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+        />
+      ) : (
+        <img src={thumbnail} alt="" class="w-full h-auto block border-b border-surface" />
+      )
+    )}
+    <div class="p-5">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="font-semibold text-ink">{title}</h3>
+        <time class="text-xs text-muted/70 font-bold" datetime={date.toISOString()}>
+          {date.getFullYear()}
+        </time>
+      </div>
+      <p class="mt-2 text-sm text-ink/80">{summary}</p>
+      {tags.length > 0 && (
+        <ul class="mt-3 flex gap-2 flex-wrap">
+          {tags.map((tag) => (
+            <li class="chamfer text-xs bg-bg text-ink/80 px-2 py-1" style="--cut: 4px">{tag}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   </div>
-  <p class="mt-2 text-sm text-slate-600">{summary}</p>
-  {tags.length > 0 && (
-    <ul class="mt-3 flex gap-2 flex-wrap">
-      {tags.map((tag) => (
-        <li class="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-1">{tag}</li>
-      ))}
-    </ul>
-  )}
 </a>
+
+<script>
+  // Thumbnail videos only load metadata and never autoplay — full decode
+  // cost is paid only for the one card a visitor is actually pointing at.
+  function setupThumbVideos() {
+    document.querySelectorAll<HTMLVideoElement>('.thumb-video').forEach((v) => {
+      const card = v.closest('a');
+      if (!card || card.dataset.thumbHoverBound) return;
+      card.dataset.thumbHoverBound = '1';
+      card.addEventListener('mouseenter', () => {
+        v.play().catch(() => {});
+      });
+      card.addEventListener('mouseleave', () => {
+        v.pause();
+        v.currentTime = 0;
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', setupThumbVideos);
+</script>

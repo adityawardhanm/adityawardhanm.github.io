@@ -16,3 +16,9 @@ npm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# local-only test harness (Playwright) — dev tooling, not part of the
+# public portfolio repo; see tests/README.md if that file exists for setup
+tests/
+
+/ignore

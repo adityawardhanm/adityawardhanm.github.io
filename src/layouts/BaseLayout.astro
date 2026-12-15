@@ -1,13 +1,16 @@
 ---
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { ViewTransitions } from 'astro:transitions';
+import type { PageTheme } from '../lib/theme';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
+  theme?: PageTheme;
 }
-const { title, description = 'Portfolio website.' } = Astro.props;
+const { title, description = 'Portfolio website.', theme } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -15,14 +18,42 @@ const { title, description = 'Portfolio website.' } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} · Your Name</title>
+    <title>{title} · Adityawardhan Mishra</title>
+    <ViewTransitions />
+    <script>
+      // View Transitions swaps the <body> via DOM morphing rather than a
+      // real navigation, which leaves freshly-swapped-in <video> elements
+      // with a native player UI that renders but won't respond to the
+      // play button — the element's resource-selection algorithm needs an
+      // explicit kick. A real page reload re-parses the HTML from scratch
+      // and doesn't have this problem, which is why it "fixes" the video.
+      function reinitVideos() {
+        document.querySelectorAll('video').forEach((v) => v.load());
+      }
+      document.addEventListener('astro:after-swap', reinitVideos);
+    </script>
   </head>
-  <body class="min-h-screen flex flex-col bg-white text-slate-700 antialiased">
-    <Nav />
+  <body
+    class="min-h-screen flex flex-col bg-bg text-ink antialiased"
+    style={
+      theme
+        ? {
+            background: theme.wallpaper ? `${theme.background} url(${theme.wallpaper})` : theme.background,
+            backgroundSize: theme.wallpaper ? 'cover' : undefined,
+            backgroundPosition: theme.wallpaper ? 'center' : undefined,
+            backgroundAttachment: theme.wallpaper ? 'fixed' : undefined,
+            backgroundRepeat: theme.wallpaper ? 'no-repeat' : undefined,
+            color: theme.text,
+          }
+        : undefined
+    }
+  >
+    <Nav theme={theme} />
     <main class="flex-1 w-full max-w-4xl mx-auto px-6 py-12">
       <slot />
     </main>
-    <Footer />
+    <Footer theme={theme} />
   </body>
 </html>
