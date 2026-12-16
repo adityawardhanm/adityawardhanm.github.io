@@ -2,17 +2,15 @@
 import { PROFILES, PROJECT_WEIGHT, SKILL_GROUP_RELEVANCE, EXPERIENCE_RELEVANCE } from '../lib/profiles';
 ---
 <script define:vars={{ PROFILES, PROJECT_WEIGHT, SKILL_GROUP_RELEVANCE, EXPERIENCE_RELEVANCE }}>
-  // Silent, URL-only tailoring: a page loaded with ?focus=<profile-id> (a
-  // link shared per job application) filters/dims content client-side.
-  // There is no on-page UI to switch profiles — the default (no param)
-  // view is what every visitor and every nav link sees.
+  // Silent tailoring: a /focus/<id>/ page (shared per job application) is
+  // fully pre-rendered server-side for that profile — correct from the
+  // first byte, no flash, works for non-JS readers too. This script's job
+  // is just to carry that choice forward once you browse elsewhere on the
+  // site via plain nav links, where there's no per-profile HTML to rely on.
   function applyProfile() {
+    const pathMatch = location.pathname.match(/^\/focus\/([a-z0-9-]+)\/?$/);
     const params = new URLSearchParams(location.search);
-    let focusId = params.get('focus');
-    // Nav links don't carry ?focus= forward, so the URL alone only tells
-    // us the profile on the exact page that was shared/landed on. Pin it
-    // to the tab's session so browsing elsewhere on the site (Timeline,
-    // About, …) stays in the same tailored view until the tab closes.
+    let focusId = pathMatch ? pathMatch[1] : params.get('focus');
     if (focusId) {
       sessionStorage.setItem('focusProfile', focusId);
     } else {

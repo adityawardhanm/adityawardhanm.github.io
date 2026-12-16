@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { PROFILES, isProjectVisibleForProfile } from '../../lib/profiles';
+
+export async function getStaticPaths() {
+  return PROFILES.map((profile) => ({
+    params: { id: profile.id },
+    props: { profile },
+  }));
+}
+
+interface Props {
+  profile: (typeof PROFILES)[number];
+}
+const { profile } = Astro.props;
+
+// Computed server-side so the very first byte of HTML is already correct
+// for this profile — no client-side swap, no flash of the generic bio,
+// and it reads correctly for crawlers/tools that never run JavaScript.
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const projects = allProjects.filter((p) => isProjectVisibleForProfile(p.slug, profile.id));
+---
+<BaseLayout title={profile.title} description={profile.tagline}>
+  <section>
+    <h1 class="text-3xl font-bold text-accent">Hi, I'm Adityawardhan Mishra.</h1>
+    <p id="hero-byline" class="mt-4 text-lg text-ink/80 max-w-2xl">{profile.byline}</p>
+  </section>
+
+  <section class="mt-16">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-semibold text-ink">Featured projects</h2>
+      <a href="/projects" class="text-sm text-muted font-bold hover:text-accent">View all &rarr;</a>
+    </div>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>

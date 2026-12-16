@@ -79,3 +79,8 @@ export const SKILL_GROUP_RELEVANCE: Record<string, string[]> = {
 export const EXPERIENCE_RELEVANCE: Record<string, Partial<Record<string, Weight>>> = {
   tomra: PROJECT_WEIGHT['masters-thesis'],
 };
+
+export function isProjectVisibleForProfile(slug: string, profileId: string): boolean {
+  const weight = (PROJECT_WEIGHT[slug] || {})[profileId];
+  return weight === 'featured' || weight === 'secondary';
+}
