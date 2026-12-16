@@ -3,8 +3,12 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'> | CollectionEntry<'research-work'>;
+  // Pre-hide server-side (no JS, no flash) for sections — like the
+  // homepage's Featured grid — that start out scoped to a subset; a
+  // ?focus= profile can still reveal it client-side regardless of this.
+  defaultHidden?: boolean;
 }
-const { project } = Astro.props;
+const { project, defaultHidden = false } = Astro.props;
 const { title, summary, tags, date, thumbnail } = project.data;
 const base = project.collection === 'research-work' ? '/research' : '/projects';
 const isVideo = thumbnail ? /\.(mp4|webm|mov)$/i.test(thumbnail) : false;
@@ -12,7 +16,8 @@ const poster = isVideo ? thumbnail!.replace(/\.(mp4|webm|mov)$/i, '-poster.jpg')
 ---
 <a
   href={`${base}/${project.slug}`}
-  class="block chamfer-frame hover:[--frame-color:#8B0A14]"
+  data-project-slug={project.slug}
+  class:list={['block chamfer-frame hover:[--frame-color:#8B0A14]', { 'profile-hidden': defaultHidden }]}
   style="--bw: 2px"
 >
   <div class="chamfer-panel bg-surface">

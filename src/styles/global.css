@@ -120,6 +120,18 @@ html {
   );
 }
 
+/* Profile-tailored view (?focus=) states — applied/removed client-side by
+   ProfileSwitcher.astro. Hidden elements collapse out of layout entirely;
+   dimmed ones (experience bullets, skill tags) stay present but recede,
+   since removing actual job history would look deceptive on a CV page. */
+.profile-hidden {
+  display: none !important;
+}
+.profile-dim {
+  opacity: 0.35;
+  transition: opacity 150ms ease;
+}
+
 /* Markdown `- item` lists in project/research body text default to round
    disc markers via the typography plugin; square markers to match the
    hard-edges, no-rounding house style. */

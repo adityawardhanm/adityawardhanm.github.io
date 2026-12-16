@@ -3,14 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 
-const projects = (await getCollection('projects'))
-  .filter((p) => p.data.featured)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// All projects render into the page (hidden server-side when not
+// featured) so a ?focus= profile can still reveal a project that isn't
+// globally featured but is relevant to that specific profile.
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const hasFeatured = projects.some((p) => p.data.featured);
 ---
 <BaseLayout title="Home">
   <section>
     <h1 class="text-3xl font-bold text-accent">Hi, I'm Adityawardhan Mishra.</h1>
-    <p class="mt-4 text-lg text-ink/80 max-w-2xl">
+    <p id="hero-byline" class="mt-4 text-lg text-ink/80 max-w-2xl">
       I'm an Applied AI/ML engineer working across computer vision, OCR, and GPU performance engineering, backed by an MSc in Robotics and Embedded AI. I build things that span generative models for industrial imaging to robotics simulation and beyond.
     </p>
   </section>
@@ -21,8 +25,10 @@ const projects = (await getCollection('projects'))
       <a href="/projects" class="text-sm text-muted font-bold hover:text-accent">View all &rarr;</a>
     </div>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
-      {projects.length > 0 ? (
-        projects.map((project) => <ProjectCard project={project} />)
+      {hasFeatured ? (
+        projects.map((project) => (
+          <ProjectCard project={project} defaultHidden={!project.data.featured} />
+        ))
       ) : (
         <p class="text-sm text-muted/70 font-bold">
           No featured projects yet. Mark a project with <code>featured: true</code> in its frontmatter.

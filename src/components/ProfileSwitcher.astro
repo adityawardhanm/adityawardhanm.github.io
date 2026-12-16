@@ -1,0 +1,56 @@
+---
+import { PROFILES, PROJECT_WEIGHT, SKILL_GROUP_RELEVANCE, EXPERIENCE_RELEVANCE } from '../lib/profiles';
+---
+<script define:vars={{ PROFILES, PROJECT_WEIGHT, SKILL_GROUP_RELEVANCE, EXPERIENCE_RELEVANCE }}>
+  // Silent, URL-only tailoring: a page loaded with ?focus=<profile-id> (a
+  // link shared per job application) filters/dims content client-side.
+  // There is no on-page UI to switch profiles — the default (no param)
+  // view is what every visitor and every nav link sees.
+  function applyProfile() {
+    const params = new URLSearchParams(location.search);
+    let focusId = params.get('focus');
+    // Nav links don't carry ?focus= forward, so the URL alone only tells
+    // us the profile on the exact page that was shared/landed on. Pin it
+    // to the tab's session so browsing elsewhere on the site (Timeline,
+    // About, …) stays in the same tailored view until the tab closes.
+    if (focusId) {
+      sessionStorage.setItem('focusProfile', focusId);
+    } else {
+      focusId = sessionStorage.getItem('focusProfile');
+    }
+    const profile = PROFILES.find((p) => p.id === focusId) || null;
+
+    // No profile active: leave whatever the server rendered alone (e.g.
+    // the homepage's non-featured cards start pre-hidden via `profile-hidden`
+    // on the element itself — there's no "default" weight to compute here,
+    // so touching it would just strip that server-side state).
+    if (profile) {
+      document.querySelectorAll('[data-project-slug]').forEach((el) => {
+        const slug = el.getAttribute('data-project-slug');
+        const weight = (PROJECT_WEIGHT[slug] || {})[profile.id];
+        const visible = weight === 'featured' || weight === 'secondary';
+        el.classList.toggle('profile-hidden', !visible);
+      });
+    }
+
+    document.querySelectorAll('[data-skill-group]').forEach((el) => {
+      const group = el.getAttribute('data-skill-group');
+      const dim = profile ? !(SKILL_GROUP_RELEVANCE[profile.id] || []).includes(group) : false;
+      el.classList.toggle('profile-dim', dim);
+    });
+
+    document.querySelectorAll('[data-exp-id]').forEach((el) => {
+      const id = el.getAttribute('data-exp-id');
+      const weight = profile ? (EXPERIENCE_RELEVANCE[id] || {})[profile.id] : null;
+      el.classList.toggle('profile-dim', profile ? weight !== 'featured' && weight !== 'secondary' : false);
+    });
+
+    const bylineEl = document.getElementById('hero-byline');
+    if (bylineEl) {
+      if (!bylineEl.dataset.defaultText) bylineEl.dataset.defaultText = bylineEl.textContent || '';
+      bylineEl.textContent = profile ? profile.byline : bylineEl.dataset.defaultText;
+    }
+  }
+
+  document.addEventListener('astro:page-load', applyProfile);
+</script>

@@ -1,6 +1,7 @@
 ---
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import ProfileSwitcher from '../components/ProfileSwitcher.astro';
 import { ViewTransitions } from 'astro:transitions';
 import type { PageTheme } from '../lib/theme';
 import '../styles/global.css';
@@ -51,6 +52,7 @@ const { title, description = 'Portfolio website.', theme } = Astro.props;
     }
   >
     <Nav theme={theme} />
+    {!theme && <ProfileSwitcher />}
     <main class="flex-1 w-full max-w-4xl mx-auto px-6 py-12">
       <slot />
     </main>

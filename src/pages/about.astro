@@ -38,7 +38,7 @@ const skillGroups: [string, string[]][] = [
   <section class="mt-12">
     <h2 class="text-xl font-semibold text-ink">Experience</h2>
     <ul class="mt-4 space-y-6">
-      <li>
+      <li data-exp-id="tomra">
         <div class="flex justify-between text-sm">
           <span class="font-medium text-ink">AI/ML Engineer Intern, TOMRA Food</span>
           <span class="text-muted/70 font-bold">Feb 2026 — Aug 2026</span>
@@ -132,7 +132,7 @@ const skillGroups: [string, string[]][] = [
     <h2 class="text-xl font-semibold text-ink">Skills</h2>
     <div class="mt-4 space-y-4">
       {skillGroups.map(([group, skills]) => (
-        <div>
+        <div data-skill-group={group}>
           <h3 class="text-sm font-medium text-ink/80">{group}</h3>
           <ul class="mt-2 flex gap-2 flex-wrap">
             {skills.map((skill) => (
